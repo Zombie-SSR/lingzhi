@@ -20,7 +20,7 @@
 2. **LLM 分析**：输出中文复合标签、解释、强度、正负向、唤醒度、关键词、8 维情绪分布和安全等级。
 3. **同频匹配**：服务端计算情绪向量余弦相似度，并综合正负向、唤醒度和强度差异。
 4. **匿名会话**：系统生成匿名昵称，消息通过 REST 写入、WebSocket 实时广播。
-5. **无人兜底**：等待默认超过 12 秒后接入明确标注的“演示搭档”，避免评审流程中断；有第二个用户时优先真人匹配。
+5. **无人兜底**：本地调试默认等待 12 秒，线上 Render 实装等待 45 秒；超时后接入明确标注的“演示搭档”，有第二个用户时优先真人匹配。
 6. **异常降级**：LLM 超时、无密钥或 JSON 异常时，使用本地词典分析并在 UI 显式标注，核心流程仍可运行。
 
 匹配分数：
@@ -133,7 +133,7 @@ EMOTION_FALLBACK_ENABLED=true
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `MATCH_FALLBACK_SECONDS` | `12` | 无真人时接入演示搭档的等待秒数 |
+| `MATCH_FALLBACK_SECONDS` | 本地默认 `12`；线上 `45` | 无真人时接入演示搭档的等待秒数；本地缩短时间便于调试，线上延长时间以优先等待真人 |
 | `MATCH_MIN_SCORE` | `0.72` | 真人匹配最低同频分数，低于该值继续等待 |
 | `CORS_ORIGINS` | `http://localhost:3000` | 允许的前端源，多个值用逗号分隔 |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | 前端访问的公开后端地址 |
@@ -160,7 +160,7 @@ EMOTION_FALLBACK_ENABLED=true
 
 1. 输入一段心情并查看 AI 情绪画像。
 2. 点击“寻找同频的人”。
-3. 等待约 12 秒，进入明确标注的演示搭档会话。
+3. 本地调试等待约 12 秒、线上演示等待约 45 秒，随后进入明确标注的演示搭档会话。
 4. 发送消息，确认实时消息和自动回复。
 
 ### 两位真人匹配
@@ -180,7 +180,10 @@ EMOTION_FALLBACK_ENABLED=true
 - 健康检查路径：`/api/health`
 - 公网地址：`https://lingzhi-1.onrender.com`
 - `CORS_ORIGINS=https://lingzhi-front.onrender.com,http://localhost:3000,http://127.0.0.1:3000`
+- `MATCH_FALLBACK_SECONDS=45`
 - 配置 `OPENAI_API_KEY`、`ANTHROPIC_API_KEY` 及上述 LLM 模型环境变量
+
+本地 `backend/.env` 保持 `MATCH_FALLBACK_SECONDS=12` 以便快速调试；线上 Render 使用 `45`，无需修改仓库中的代码默认值。
 
 前端服务：
 
@@ -200,7 +203,7 @@ EMOTION_FALLBACK_ENABLED=true
 后端 API：https://lingzhi-1.onrender.com
 后端健康检查：https://lingzhi-1.onrender.com/api/health
 测试账号：无需账号
-特殊说明：等待约 12 秒会进入标注为“演示搭档”的兜底会话
+特殊说明：线上等待约 45 秒会进入标注为“演示搭档”的兜底会话；本地调试默认等待约 12 秒
 ```
 
 ## 安全边界
