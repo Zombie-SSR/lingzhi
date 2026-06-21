@@ -4,6 +4,16 @@
 
 > 当前仓库是可运行 MVP。存储采用单进程内存状态，适合比赛演示；生产化时应将队列、会话和消息替换为 Redis + PostgreSQL。
 
+## 在线演示
+
+- 项目仓库：[Zombie-SSR/lingzhi](https://github.com/Zombie-SSR/lingzhi)
+- Web 应用：[https://lingzhi-front.onrender.com](https://lingzhi-front.onrender.com)
+- 后端 API：[https://lingzhi-1.onrender.com](https://lingzhi-1.onrender.com)
+- 健康检查：[https://lingzhi-1.onrender.com/api/health](https://lingzhi-1.onrender.com/api/health)
+- API 文档：[https://lingzhi-1.onrender.com/docs](https://lingzhi-1.onrender.com/docs)
+
+无需注册或测试账号。Render 免费实例休眠后首次访问可能需要等待服务启动。
+
 ## 核心流程
 
 1. **情绪输入**：2-1000 字的自然语言，不要求用户先选标签。
@@ -162,23 +172,36 @@ EMOTION_FALLBACK_ENABLED=true
 
 ## 公网部署
 
-推荐将后端部署到 Render/Railway，将前端部署到 Vercel：
+当前前后端均从 [GitHub 仓库](https://github.com/Zombie-SSR/lingzhi) 部署到 Render，分别运行在两个 Web Service 中。后端必须保持 **1 个 worker**，因为当前匹配队列、会话和消息保存在单进程内存中。
 
-1. Render 新建 Docker Web Service，Root Directory 设为 `backend`，健康检查设为 `/api/health`，配置上述 LLM 环境变量。启动必须保持 **1 个 worker**。
-2. Vercel 导入同一仓库，Root Directory 设为 `frontend`，设置 `NEXT_PUBLIC_API_URL=https://你的后端域名`。
-3. 回到后端设置 `CORS_ORIGINS=https://你的前端域名`，重新部署。
-4. 用两个独立浏览器验证分析、真人匹配、WebSocket 和演示兜底。
+后端服务：
 
-提交材料中应填写实际地址：
+- Dockerfile：`backend/Dockerfile`
+- 健康检查路径：`/api/health`
+- 公网地址：`https://lingzhi-1.onrender.com`
+- `CORS_ORIGINS=https://lingzhi-front.onrender.com,http://localhost:3000,http://127.0.0.1:3000`
+- 配置 `OPENAI_API_KEY`、`ANTHROPIC_API_KEY` 及上述 LLM 模型环境变量
+
+前端服务：
+
+- Root Directory / Docker Build Context：`frontend`
+- Dockerfile：`frontend/Dockerfile`
+- 健康检查路径：`/`
+- 公网地址：`https://lingzhi-front.onrender.com`
+- `NEXT_PUBLIC_API_URL=https://lingzhi-1.onrender.com`
+
+`NEXT_PUBLIC_API_URL` 会在 Next.js 构建阶段写入浏览器代码，修改后需要清除构建缓存并重新部署前端。部署完成后，用两个独立浏览器验证分析、真人匹配、WebSocket 和演示兜底。
+
+提交信息：
 
 ```text
-线上演示：https://<your-frontend-domain>
-后端健康检查：https://<your-backend-domain>/api/health
+代码仓库：https://github.com/Zombie-SSR/lingzhi
+线上演示：https://lingzhi-front.onrender.com
+后端 API：https://lingzhi-1.onrender.com
+后端健康检查：https://lingzhi-1.onrender.com/api/health
 测试账号：无需账号
 特殊说明：等待约 12 秒会进入标注为“演示搭档”的兜底会话
 ```
-
-公网域名必须在拥有部署账号后生成，仓库本身不能预先提供有效线上地址。
 
 ## 安全边界
 
